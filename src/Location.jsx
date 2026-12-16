@@ -20,7 +20,7 @@ function loadMaps(){
   mapsPromise=ready.then(async()=>{
     const maps=window.google.maps;
     const [library,markerLibrary,core]=await Promise.all([maps.importLibrary('maps'),maps.importLibrary('marker'),maps.importLibrary('core')]);
-    return {Map:library.Map,InfoWindow:library.InfoWindow,Marker:markerLibrary.Marker,LatLngBounds:core.LatLngBounds,Point:core.Point};
+    return {Map:library.Map,InfoWindow:library.InfoWindow,Marker:markerLibrary.AdvancedMarkerElement,LatLngBounds:core.LatLngBounds,Point:core.Point};
   }).catch(e=>{mapsPromise=null;throw e});
   return mapsPromise;
 }
@@ -34,23 +34,24 @@ function InstallationMap({rows,devices,project,session,onOpen}){
       if(!active)return;
       const element=host.current;
       if(!(element instanceof HTMLElement)||!element.isConnected)throw Error('Map container is not available. Close and reopen the map.');
-      map.current=new library.Map(element,{center:{lat:0,lng:0},zoom:2,mapTypeControl:false});
+      map.current=new library.Map(element,{center:{lat:0,lng:0},zoom:2,mapTypeControl:false,mapId:import.meta.env.VITE_GOOGLE_MAP_ID||'DEMO_MAP_ID'});
       info.current=new library.InfoWindow();
       M(library);
     }).catch(e=>{if(active)E(e.message||'Unable to initialize Google Maps.')});
-    return()=>{active=false;info.current?.close();markers.current.forEach(m=>m.setMap(null));markers.current=[];map.current=null;info.current=null;lastBounds.current=''};
+    return()=>{active=false;info.current?.close();markers.current.forEach(m=>m.map=null);markers.current=[];map.current=null;info.current=null;lastBounds.current=''};
   },[]);
   const points=rows.flatMap(r=>{const c=coords(r.customer),p=c||coords(r.estimate),d=devices.find(d=>d.device_id===r.device_id);return p?[{id:r.device_id,p,confirmed:!!c,name:r.customer?.company||r.device_id,online:!!d?.online,firmware:d?.firmware||'Unknown'}]:[]});
   const signature=JSON.stringify(points);
   useEffect(()=>{
     if(!maps||!map.current||!(host.current instanceof HTMLElement)||!host.current.isConnected)return;
     try{
-      info.current?.close();markers.current.forEach(m=>m.setMap(null));markers.current=[];
+      info.current?.close();markers.current.forEach(m=>m.map=null);markers.current=[];
       const bounds=new maps.LatLngBounds(),points=JSON.parse(signature);
       for(const p of points){
         const position={lat:p.p[0],lng:p.p[1]};bounds.extend(position);
         const color=!p.confirmed?'#e69a26':p.online?'#219653':'#cf4545';
-        const marker=new maps.Marker({map:map.current,position,title:p.name,icon:{path:'M0 0 L0 -30 L24 -30 L18 -22 L24 -14 L0 -14 Z',fillColor:color,fillOpacity:1,strokeColor:'#333333',strokeWeight:1.5,scale:1,anchor:new maps.Point(0,0)}});
+        const flag=document.createElement('div');flag.style.cssText='font-size:32px;line-height:1;color:'+color+';text-shadow:0 0 2px #333';flag.textContent='⚑';
+        const marker=new maps.Marker({map:map.current,position,title:p.name,content:flag});
         marker.addListener('click',()=>{
           const {devices,project,session,onOpen}=latest.current,d=devices.find(d=>d.device_id===p.id);
           const el=document.createElement('div');el.style.color='#17212b';
