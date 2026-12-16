@@ -28,3 +28,19 @@
 textarea{font:inherit;width:100%;background:#101820;color:#fff;border:1px solid #49606e;border-radius:6px;padding:10px;resize:vertical}
 .success-message{color:#64d9a0}
 .location-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+
+.firmware-manager{margin:16px 0;padding:16px;background:#14212b}
+.firmware-manager h2{margin:0}
+.firmware-table{min-width:900px;font-size:14px}
+.firmware-table th,.firmware-table td{padding:8px;vertical-align:middle}
+.firmware-table th{font-size:12px;color:#b8c8d5}
+.firmware-table button{margin:0;padding:7px 10px}
+.firmware-check{width:18px;min-width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.firmware-source{display:block}
+.firmware-link{margin:0}
+.firmware-plan{margin:20px 0 0;padding-top:10px;border-top:1px solid #344552}
+.firmware-consent{display:flex;flex-direction:row;align-items:center;gap:8px;text-transform:none}
+.firmware-consent input{width:18px;flex:none}
+.firmware-result{margin-top:15px;overflow-wrap:anywhere}
+.firmware-result textarea{font:12px ui-monospace,SFMono-Regular,Consolas,monospace}
+.firmware-history{margin-top:22px}
